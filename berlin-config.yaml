@@ -1,0 +1,64 @@
+global:
+  log_level: info
+
+runner:
+  client_logs_to_stdout: true
+  container_network: benchmarkoor
+  cleanup_on_start: false
+
+  benchmark:
+    results_dir: ./results
+    generate_results_index: true
+    generate_suite_stats: true
+
+    tests:
+      source:
+        local:
+          base_dir: /home/devops/repricing_payloads/bloated_payloads
+          pre_run_steps:
+            - gas-bump.txt
+            - funding.txt
+          steps:
+            setup:
+              - setup/*/*
+            test:
+              - testing/*/*
+
+  client:
+    config:
+      drop_memory_caches: "steps"
+
+      genesis:
+        nethermind: https://raw.githubusercontent.com/ethpandaops/perf-devnets/refs/heads/master/network-configs/devnet-2/metadata/chainspec.json
+
+    datadirs:
+      nethermind:
+        source_dir: /home/devops/repricing_state/perf-devnet-3-nethermind
+        method: zfs
+
+  instances:
+    - id: nethermind
+      client: nethermind
+      image: ethpandaops/nethermind:performance
+      command:
+        - --datadir=/data
+        - --config=mainnet.cfg
+        - --JsonRpc.Enabled=true
+        - --JsonRpc.Host=0.0.0.0
+        - --JsonRpc.Port=8545
+        - --JsonRpc.JwtSecretFile=/tmp/jwtsecret
+        - --JsonRpc.EngineHost=0.0.0.0
+        - --JsonRpc.EnginePort=8551
+        - --Network.DiscoveryPort=0
+        - --Network.MaxActivePeers=0
+        - --Init.DiscoveryEnabled=false
+        - --HealthChecks.Enabled=true
+        - --Metrics.Enabled=true
+        - --Metrics.ExposePort=8008
+        - --Sync.MaxAttemptsToUpdatePivot=0
+        - --Init.AutoDump=None
+        - --Merge.NewPayloadBlockProcessingTimeout=70000
+        - --Merge.TerminalTotalDifficulty=0
+        - --Blocks.CachePrecompilesOnBlockProcessing=false
+        - --Init.NetworkId=12159
+        - --FlatDb.Enabled=true # Enable FlatDB
