@@ -10,8 +10,8 @@ runner:
           context: repricing
           fork: osaka
       source:
-        archive:
-          file: https://github.com/NethermindEth/gas-benchmarks/releases/download/osaka-repricings-v1.1.0/generated-tests-stateful-perf-devnet-3.tar.gz
+        directory:
+          path: /home/devops/repricing_payloads/bloatnet_payloads
           pre_run_steps:
             - "repricings_stateful/perf-devnet-3/gas-bump.txt"
             - "repricings_stateful/perf-devnet-3/funding.txt"
